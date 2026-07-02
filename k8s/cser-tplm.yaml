@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cser-tplm
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cser-tplm }
+  template:
+    metadata:
+      labels: { app: cser-tplm }
+    spec:
+      containers:
+      - name: cser-tplm
+        image: localhost/isos/cser-tplm:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8091
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cser-tplm
+spec:
+  selector: { app: cser-tplm }
+  ports:
+  - port: 8091
+    targetPort: 8091
+    nodePort: 30091
+  type: NodePort

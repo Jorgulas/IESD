@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cser-dvector
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cser-dvector }
+  template:
+    metadata:
+      labels: { app: cser-dvector }
+    spec:
+      containers:
+      - name: cser-dvector
+        image: localhost/isos/cser-dvector:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cser-dvector
+spec:
+  selector: { app: cser-dvector }
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30080
+  type: NodePort

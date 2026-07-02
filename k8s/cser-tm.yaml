@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cser-tm
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cser-tm }
+  template:
+    metadata:
+      labels: { app: cser-tm }
+    spec:
+      containers:
+      - name: cser-tm
+        image: localhost/isos/cser-tm:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8090
+        env:
+        - name: ZOOKEEPER_CONNECT_STRING
+          value: "zookeeper:2181"
+        - name: TPLM_ENDPOINT
+          value: "http://cser-tplm:8091/tplm"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cser-tm
+spec:
+  selector: { app: cser-tm }
+  ports:
+  - port: 8090
+    targetPort: 8090
+    nodePort: 30090
+  type: NodePort

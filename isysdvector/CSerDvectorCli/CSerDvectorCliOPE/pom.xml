@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>isos.isysiesd</groupId>
+    <artifactId>DvectorCli</artifactId>
+    <version>0.1.0</version>
+  </parent>
+
+  <groupId>isos.isyiesd.isysdvector</groupId>
+  <artifactId>CSerDvectorCliOPE</artifactId>
+  <name>${module.type} CSerDvectorCliOPE</name>
+
+  <properties>
+    <module.type>OPE ::</module.type>
+  </properties>
+
+  <dependencies>
+    <!-- Dvector server APIM: provides isos.isysiesd.dvapi.Dvector SEI for JAX-WS dynamic proxy -->
+    <dependency>
+      <groupId>isos.isysiesd.isysdvector</groupId>
+      <artifactId>CSerDvectorAPIM</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <!-- Transaction Manager APIM: provides isos.isysiesd.tmapi.TransactionManager SEI -->
+    <dependency>
+      <groupId>isos.isysiesd.isysdvector</groupId>
+      <artifactId>CSerTMAPIM</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <!-- Two-Phase Lock Manager APIM: provides isos.isysiesd.tplmapi.LockManager SEI -->
+    <dependency>
+      <groupId>isos.isysiesd.isysdvector</groupId>
+      <artifactId>CSerTPLMAPIM</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <!-- Legacy generated WSDL proxy (kept for backward compatibility) -->
+    <dependency>
+      <groupId>isos.isysiesd.isysdvector</groupId>
+      <artifactId>CSerDvectorCliAPIM</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkiverse.cxf</groupId>
+      <artifactId>quarkus-cxf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-vertx-http</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-arc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-junit5</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>${quarkus.platform.group-id}</groupId>
+        <artifactId>quarkus-maven-plugin</artifactId>
+        <version>${quarkus.platform.version}</version>
+        <extensions>true</extensions>
+        <executions>
+          <execution>
+            <goals>
+              <goal>build</goal>
+              <goal>generate-code</goal>
+              <goal>generate-code-tests</goal>
+              <goal>native-image-agent</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler-plugin.version}</version>
+        <configuration>
+          <parameters>true</parameters>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire-plugin.version}</version>
+        <configuration>
+          <systemPropertyVariables>
+            <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+            <maven.home>${maven.home}</maven.home>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>${surefire-plugin.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <systemPropertyVariables>
+            <native.image.path>${project.build.directory}/${project.build.finalName}-runner</native.image.path>
+            <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+            <maven.home>${maven.home}</maven.home>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+            <configuration>
+              <archive>
+                <manifest>
+                  <mainClass>
+                    isos.isysiesd.dvcli.Main
+                  </mainClass>
+                </manifest>
+              </archive>
+              <descriptorRefs>
+                <descriptorRef>jar-with-dependencies</descriptorRef>
+              </descriptorRefs>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>
